@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: `.dark` on <html> toggles all `dark:` variants. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Brand — Precious Cornerstone University purple (anchored at #3a0a5e). */
+  --color-brand-50: #f5f0fa;
+  --color-brand-100: #eaddf6;
+  --color-brand-200: #d6bcee;
+  --color-brand-300: #b98fe0;
+  --color-brand-400: #9a63cf;
+  --color-brand-500: #7d3fb8;
+  --color-brand-600: #63248f;
+  --color-brand-700: #4c1673;
+  --color-brand-800: #3a0a5e;
+  --color-brand-900: #2b0846;
+  --color-brand-950: #1b052d;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ---- Resizable split (builder | live preview) ---------------------------- */
+/* Mobile: single column, panes stack. Desktop: draggable 3-col grid. */
+.split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.split-gutter {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .split {
+    grid-template-columns: var(--left, 1fr) 12px minmax(0, 1fr);
+    gap: 0;
+  }
+  .split-gutter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .split[data-fullpreview="true"] {
+    grid-template-columns: 1fr;
+  }
+  .split[data-fullpreview="true"] .split-builder,
+  .split[data-fullpreview="true"] .split-gutter {
+    display: none;
+  }
+}
+
+.split-gutter::before {
+  content: "";
+  width: 4px;
+  height: 44px;
+  border-radius: 9999px;
+  background: #d4d4d8;
+  transition: background 0.15s ease;
+}
+.split-gutter:hover::before,
+.split-gutter[data-dragging="true"]::before {
+  background: #3a0a5e;
+}
+.dark .split-gutter::before {
+  background: #3f3f46;
+}
+.dark .split-gutter:hover::before,
+.dark .split-gutter[data-dragging="true"]::before {
+  background: #9a63cf;
+}
+
+/* Print-to-PDF (secondary export): print only the timetable preview, landscape. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  /* Isolate the preview and let it fill the printed page. */
+  body,
+  main {
+    display: block !important;
+    background: #fff !important;
+  }
+
+  #print-root {
+    position: absolute;
+    inset: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    color: #000 !important;
+    background: #fff !important;
+    zoom: 1 !important; /* ignore on-screen preview zoom when printing */
+  }
+}
